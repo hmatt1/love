@@ -101,7 +101,8 @@ If Lua collects a Haptic that is playing, it plays to its end, but a looping or 
   less only stops it. If Core Haptics is missing or fails to start, the old vibration of about half a second
   takes its place, which can't be stopped.
 - The engine starts with the first pattern. That takes a moment and never blocks the game; the pattern
-  follows as soon as it can, or not at all if that takes more than a second. A looping one always follows.
+  follows as soon as it can, or not at all if that takes more than a second. A looping one
+  follows however late. If iOS keeps refusing, the engine isn't tried again for up to five seconds.
 - When the app goes to the background or a call comes in, iOS stops the engine, and that ends all patterns,
   also paused ones. It may do the same when nothing has played for a while. Call `play()` again.
 - iOS mutes haptics while the app records sound.

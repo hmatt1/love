@@ -73,6 +73,11 @@ static const size_t MAX_CURVE_POINTS = 16;
 // The longest vibration, in seconds.
 static const double MAX_VIBRATION = 60.0;
 
+// If the engine keeps failing, it isn't tried again for this many seconds, times
+// the number of failures in a row, and at most the second number.
+static const NSTimeInterval FAILURE_PAUSE = 0.5;
+static const NSTimeInterval MAX_FAILURE_PAUSE = 5.0;
+
 // The defaults are those of a new CHHapticAdvancedPatternPlayer.
 struct LoveHapticSettings
 {
@@ -131,7 +136,6 @@ static BOOL isEngineDown(NSError *err)
 	case CHHapticErrorCodeEngineStartTimeout:
 	case CHHapticErrorCodeServerInitFailed:
 	case CHHapticErrorCodeServerInterrupted:
-	case CHHapticErrorCodeInvalidPatternPlayer: // "Due to a server error."
 		return YES;
 	default:
 		return NO;
@@ -158,6 +162,8 @@ static BOOL isEngineDown(NSError *err)
 - (void)activate:(LoveHapticPlayer *)player;
 - (void)deactivate:(LoveHapticPlayer *)player;
 - (void)engineWasLost;
+- (void)playerFoundItDown;
+- (void)playerHasStarted;
 - (void)syncAll;
 
 @end
@@ -183,6 +189,7 @@ static BOOL isEngineDown(NSError *err)
 - (void)ownerWasDeleted;
 - (BOOL)isPlaying;
 
+- (BOOL)isWaiting;
 - (void)sync;
 - (void)begin;
 - (void)engineWasLost;
@@ -197,6 +204,10 @@ static BOOL isEngineDown(NSError *err)
 	// If there's an _engine which isn't _running, it's starting.
 	BOOL _running;
 	NSUInteger _generation;
+
+	// Failures since something has last played, and when to try again.
+	NSUInteger _failures;
+	NSTimeInterval _notBefore;
 
 	// This also keeps a player alive after Lua has collected its Haptic.
 	NSMutableSet<LoveHapticPlayer *> *_active;
@@ -229,6 +240,15 @@ static BOOL isEngineDown(NSError *err)
 {
 	if (_engine != nil)
 		return;
+
+	// A game may play something many times a second, and each time would make a
+	// new engine only to see it fail.
+	if (now() < _notBefore)
+	{
+		for (LoveHapticPlayer *player in [_active allObjects])
+			[player giveUp];
+		return;
+	}
 
 	NSError *err = nil;
 	CHHapticEngine *engine = [[CHHapticEngine alloc] initAndReturnError:&err];
@@ -286,9 +306,28 @@ static BOOL isEngineDown(NSError *err)
 	}
 }
 
+// The first failure may be bad luck, so the next try can follow at once.
+- (void)countFailure
+{
+	if (++_failures > 1)
+		_notBefore = now() + MIN(_failures * FAILURE_PAUSE, MAX_FAILURE_PAUSE);
+}
+
+- (void)playerFoundItDown
+{
+	[self countFailure];
+	[self engineWasLost];
+}
+
+- (void)playerHasStarted
+{
+	_failures = 0;
+}
+
 - (void)engineFailed:(NSError *)err
 {
 	logFailure(@"start the engine", err.localizedDescription);
+	[self countFailure];
 
 	// The next one who wants to play tries again.
 	_engine = nil;
@@ -325,7 +364,7 @@ static BOOL isEngineDown(NSError *err)
 
 	if (_running)
 		[player begin];
-	else
+	else if ([player isWaiting])
 		[self start];
 }
 
@@ -486,6 +525,11 @@ static CHHapticDynamicParameter *dynamicParameter(CHHapticDynamicParameterID nam
 
 // Only on the queue.
 
+- (BOOL)isWaiting
+{
+	return _serial != 0 && _player == nil && !_paused;
+}
+
 - (void)sync
 {
 	LoveHapticRequest want = [self request];
@@ -536,8 +580,16 @@ static CHHapticDynamicParameter *dynamicParameter(CHHapticDynamicParameterID nam
 // Starts it if it waits for that. The engine is running.
 - (void)begin
 {
-	// If something else is wanted by now, a sync is on its way.
-	if (_serial == 0 || _player != nil || _paused || [self request].serial != _serial)
+	// A sync may still be on its way, so what counts is what is wanted now.
+	LoveHapticRequest want = [self request];
+	if (_serial == 0 || _player != nil || want.serial != _serial)
+		return;
+
+	if (_paused && !want.paused)
+		_due = std::max(_due, now());
+	_paused = want.paused;
+	_settings = want.settings;
+	if (_paused)
 		return;
 
 	if (now() - _due > MAX_LATENESS && !_settings.looping)
@@ -576,6 +628,7 @@ static CHHapticDynamicParameter *dynamicParameter(CHHapticDynamicParameterID nam
 			_applied.intensity = LoveHapticSettings().intensity;
 			_applied.sharpness = LoveHapticSettings().sharpness;
 			[self applySettings:YES];
+			[shared playerHasStarted];
 			return;
 		}
 
@@ -606,7 +659,8 @@ static CHHapticDynamicParameter *dynamicParameter(CHHapticDynamicParameterID nam
 		[parameters addObject:dynamicParameter(CHHapticDynamicParameterIDHapticSharpnessControl, _settings.sharpness)];
 
 	NSError *err = nil;
-	if (parameters.count > 0 && ![_player sendParameters:parameters atTime:CHHapticTimeImmediate error:&err] && log)
+	if (parameters.count > 0 && ![_player sendParameters:parameters atTime:CHHapticTimeImmediate error:&err]
+		&& log && !isEngineDown(err)) // Then the engine tells it by itself.
 		logFailure(@"change a pattern", err.localizedDescription);
 }
 
@@ -622,7 +676,7 @@ static CHHapticDynamicParameter *dynamicParameter(CHHapticDynamicParameterID nam
 {
 	if (isEngineDown(err))
 	{
-		[[LoveHapticEngine shared] engineWasLost];
+		[[LoveHapticEngine shared] playerFoundItDown];
 		return;
 	}
 
