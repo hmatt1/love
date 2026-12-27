@@ -16,6 +16,9 @@
  * 2. Altered source versions must be plainly marked as such, and must not be
  *    misrepresented as being the original software.
  * 3. This notice may not be removed or altered from any source distribution.
+ *
+ * ALTERED VERSION: this file was changed in the fork
+ * https://github.com/hmatt1/love (touches that the system cancels).
  **/
 
 #include "Event.h"
@@ -393,6 +396,7 @@ Message *Event::convert(const SDL_Event &e)
 		break;
 	case SDL_EVENT_FINGER_DOWN:
 	case SDL_EVENT_FINGER_UP:
+	case SDL_EVENT_FINGER_CANCELED:
 	case SDL_EVENT_FINGER_MOTION:
 		touchinfo.id = (int64)e.tfinger.fingerID;
 		touchinfo.x = e.tfinger.x;
@@ -434,8 +438,10 @@ Message *Event::convert(const SDL_Event &e)
 
 		if (e.type == SDL_EVENT_FINGER_DOWN)
 			txt = "touchpressed";
-		else if (e.type == SDL_EVENT_FINGER_UP || e.type == SDL_EVENT_FINGER_CANCELED)
+		else if (e.type == SDL_EVENT_FINGER_UP)
 			txt = "touchreleased";
+		else if (e.type == SDL_EVENT_FINGER_CANCELED)
+			txt = "touchcancelled"; // The system took it away: not a release.
 		else
 			txt = "touchmoved";
 		msg = new Message(txt, vargs);

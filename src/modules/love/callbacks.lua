@@ -22,7 +22,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ALTERED VERSION: this file was changed in the fork
-https://github.com/hmatt1/love (haptics for iOS).
+https://github.com/hmatt1/love (haptics for iOS, love.touchcancelled).
 --]]
 
 local love = require("love")
@@ -59,6 +59,12 @@ function love.createhandlers()
 			if love.touchpressed then return love.touchpressed(id,x,y,dx,dy,p,t,m) end
 		end,
 		touchreleased = function (id,x,y,dx,dy,p,t,m)
+			if love.touchreleased then return love.touchreleased(id,x,y,dx,dy,p,t,m) end
+		end,
+		-- The system took the touch away, for example for a gesture of its own.
+		-- Games which don't know of it see a release, or it would stay down.
+		touchcancelled = function (id,x,y,dx,dy,p,t,m)
+			if love.touchcancelled then return love.touchcancelled(id,x,y,dx,dy,p,t,m) end
 			if love.touchreleased then return love.touchreleased(id,x,y,dx,dy,p,t,m) end
 		end,
 		touchmoved = function (id,x,y,dx,dy,p,t,m)
