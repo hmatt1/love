@@ -16,6 +16,9 @@
  * 2. Altered source versions must be plainly marked as such, and must not be
  *    misrepresented as being the original software.
  * 3. This notice may not be removed or altered from any source distribution.
+ *
+ * ALTERED VERSION: this file was changed in the fork
+ * https://github.com/hmatt1/love (haptics for iOS).
  **/
 
 #ifndef LOVE_SYSTEM_H
@@ -23,8 +26,10 @@
 
 // LOVE
 #include "common/config.h"
+#include "common/Data.h"
 #include "common/Module.h"
 #include "common/StringMap.h"
+#include "Haptic.h"
 
 // stdlib
 #include <string>
@@ -49,7 +54,7 @@ public:
 	};
 
 	System(const char *name);
-	virtual ~System() {}
+	virtual ~System();
 
 	/**
 	 * Gets the current operating system.
@@ -104,9 +109,43 @@ public:
 	/**
 	 * Vibrates for the specified amount of seconds.
 	 *
-	 * @param number of seconds to vibrate.
+	 * @param number of seconds to vibrate. On iOS at most 60, and 0 or less
+	 *        stops the vibration.
 	 */
 	virtual void vibrate(double seconds) const;
+
+	/**
+	 * Gets whether the device can play Haptic objects.
+	 **/
+	bool hasHaptics() const;
+
+	/**
+	 * Wakes the haptics hardware, so the next haptic comes without delay.
+	 **/
+	void prepareHaptics() const;
+
+	/**
+	 * Plays a ready-made haptic of the system, if it has them.
+	 *
+	 * @param intensity Clamped to [0, 1]. Only for the styles light, medium,
+	 *        heavy, soft and rigid, the others ignore it.
+	 **/
+	void playHaptic(Haptic::Style style, double intensity) const;
+
+	/**
+	 * Stops all Haptic objects, and on iOS what vibrate has started.
+	 **/
+	void stopHaptics() const;
+
+	/**
+	 * Creates a Haptic from a pattern. Throws an exception if it's not valid.
+	 **/
+	Haptic *newHaptic(Haptic::Pattern &pattern) const;
+
+	/**
+	 * Creates a Haptic from the contents of an .ahap file, which is UTF-8.
+	 **/
+	Haptic *newHaptic(Data *data) const;
 
 	/**
 	 * Gets if the user is playing music on background.

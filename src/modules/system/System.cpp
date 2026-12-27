@@ -16,17 +16,27 @@
  * 2. Altered source versions must be plainly marked as such, and must not be
  *    misrepresented as being the original software.
  * 3. This notice may not be removed or altered from any source distribution.
+ *
+ * ALTERED VERSION: this file was changed in the fork
+ * https://github.com/hmatt1/love (haptics for iOS).
  **/
 
 // LOVE
 #include "common/config.h"
+#include "common/Exception.h"
 #include "System.h"
 
 #if defined(LOVE_IOS)
 #include "common/ios.h"
+#include "ios/Haptic.h"
 #elif defined(LOVE_ANDROID)
 #include "common/android.h"
 #endif
+
+// C++
+#include <algorithm>
+#include <cmath>
+#include <cstring>
 
 namespace love
 {
@@ -36,6 +46,14 @@ namespace system
 System::System(const char *name)
 	: Module(M_SYSTEM, name)
 {
+}
+
+System::~System()
+{
+#ifdef LOVE_IOS
+	// A looping haptic would go on after love.event.quit("restart").
+	ios::stopHaptics();
+#endif
 }
 
 const char *System::getOS()
@@ -62,9 +80,78 @@ void System::vibrate(double seconds) const
 #ifdef LOVE_ANDROID
 	love::android::vibrate(seconds);
 #elif defined(LOVE_IOS)
-	love::ios::vibrate();
+	ios::vibrate(seconds);
 #else
 	LOVE_UNUSED(seconds);
+#endif
+}
+
+bool System::hasHaptics() const
+{
+#ifdef LOVE_IOS
+	return ios::hasHaptics();
+#else
+	return false;
+#endif
+}
+
+void System::prepareHaptics() const
+{
+#ifdef LOVE_IOS
+	ios::prepareHaptics();
+#endif
+}
+
+void System::playHaptic(Haptic::Style style, double intensity) const
+{
+	if (!std::isfinite(intensity))
+		throw love::Exception("Invalid haptic intensity: the number must be finite.");
+
+#ifdef LOVE_IOS
+	ios::playHaptic(style, std::min(std::max(intensity, 0.0), 1.0));
+#else
+	LOVE_UNUSED(style);
+#endif
+}
+
+void System::stopHaptics() const
+{
+#ifdef LOVE_IOS
+	ios::stopHaptics();
+#endif
+}
+
+Haptic *System::newHaptic(Haptic::Pattern &pattern) const
+{
+	Haptic::checkPattern(pattern);
+
+#ifdef LOVE_IOS
+	return ios::newHaptic(pattern);
+#else
+	return new Haptic();
+#endif
+}
+
+Haptic *System::newHaptic(Data *data) const
+{
+	// Only Core Haptics can read the whole file. This finds files which are
+	// something else, on every platform.
+	const char *text = (const char *) data->getData();
+	const char *end = text + data->getSize();
+
+	// Some editors put a byte order mark in front of UTF-8.
+	if (end - text >= 3 && memcmp(text, "\xEF\xBB\xBF", 3) == 0)
+		text += 3;
+
+	const char *first = std::find_if(text, end, [](char c) { return c != ' ' && c != '\t' && c != '\r' && c != '\n'; });
+
+	if (first == end || *first != '{')
+		throw love::Exception("Could not create Haptic: the data isn't an .ahap file.");
+
+#ifdef LOVE_IOS
+	return ios::newHaptic(text, end - text);
+#else
+	return new Haptic();
 #endif
 }
 

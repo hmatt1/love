@@ -17,6 +17,9 @@
 #    misrepresented as being the original software.
 # 3. This notice may not be removed or altered from any source distribution.
 #
+# ALTERED VERSION: this file was changed in the fork
+# https://github.com/hmatt1/love (haptics for iOS).
+#
 
 if(${CMAKE_CURRENT_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_BINARY_DIR})
 	# Protip: run cmake like this: cmake -G "<generator>" -H. -Bbuild
@@ -1085,8 +1088,12 @@ target_link_libraries(love_sound INTERFACE
 #
 
 add_library(love_system_root STATIC
+	src/modules/system/Haptic.cpp
+	src/modules/system/Haptic.h
 	src/modules/system/System.cpp
 	src/modules/system/System.h
+	src/modules/system/wrap_Haptic.cpp
+	src/modules/system/wrap_Haptic.h
 	src/modules/system/wrap_System.cpp
 	src/modules/system/wrap_System.h
 )
@@ -1094,6 +1101,18 @@ target_link_libraries(love_system_root PUBLIC
 	lovedep::Lua
 	lovedep::SDL
 )
+
+if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+	target_sources(love_system_root PRIVATE
+		src/modules/system/ios/Haptic.h
+		src/modules/system/ios/Haptic.mm
+	)
+	target_compile_options(love_system_root PRIVATE -fobjc-arc)
+	target_link_libraries(love_system_root PUBLIC
+		"-framework UIKit"
+		"-weak_framework CoreHaptics"
+	)
+endif()
 
 add_library(love_system_sdl STATIC
 	src/modules/system/sdl/System.cpp

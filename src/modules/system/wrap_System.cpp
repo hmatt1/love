@@ -16,10 +16,15 @@
  * 2. Altered source versions must be plainly marked as such, and must not be
  *    misrepresented as being the original software.
  * 3. This notice may not be removed or altered from any source distribution.
+ *
+ * ALTERED VERSION: this file was changed in the fork
+ * https://github.com/hmatt1/love (haptics for iOS).
  **/
 
 // LOVE
 #include "wrap_System.h"
+#include "wrap_Haptic.h"
+#include "filesystem/wrap_Filesystem.h"
 #include "sdl/System.h"
 
 namespace love
@@ -101,6 +106,66 @@ int w_vibrate(lua_State *L)
 	return 0;
 }
 
+int w_hasHaptics(lua_State *L)
+{
+	luax_pushboolean(L, instance()->hasHaptics());
+	return 1;
+}
+
+int w_prepareHaptics(lua_State *)
+{
+	instance()->prepareHaptics();
+	return 0;
+}
+
+int w_playHaptic(lua_State *L)
+{
+	const char *name = luaL_checkstring(L, 1);
+	double intensity = luaL_optnumber(L, 2, 1.0);
+
+	Haptic::Style style;
+	if (!Haptic::getConstant(name, style))
+		return luax_enumerror(L, "haptic style", Haptic::getConstants(style), name);
+
+	luax_catchexcept(L, [&]() { instance()->playHaptic(style, intensity); });
+	return 0;
+}
+
+int w_stopHaptics(lua_State *)
+{
+	instance()->stopHaptics();
+	return 0;
+}
+
+int w_newHaptic(lua_State *L)
+{
+	Haptic *h = nullptr;
+
+	if (lua_istable(L, 1))
+	{
+		luax_catchexcept(L, [&]()
+		{
+			Haptic::Pattern pattern;
+			luax_readhapticpattern(L, 1, pattern);
+			h = instance()->newHaptic(pattern);
+		});
+	}
+	else if (filesystem::luax_cangetdata(L, 1))
+	{
+		Data *data = filesystem::luax_getdata(L, 1);
+		luax_catchexcept(L,
+			[&]() { h = instance()->newHaptic(data); },
+			[&](bool) { data->release(); }
+		);
+	}
+	else
+		return luaL_argerror(L, 1, "table, filename, File, or Data expected");
+
+	luax_pushtype(L, h);
+	h->release();
+	return 1;
+}
+
 int w_hasBackgroundMusic(lua_State *L)
 {
 	lua_pushboolean(L, instance()->hasBackgroundMusic());
@@ -133,9 +198,20 @@ static const luaL_Reg functions[] =
 	{ "getPowerInfo", w_getPowerInfo },
 	{ "openURL", w_openURL },
 	{ "vibrate", w_vibrate },
+	{ "hasHaptics", w_hasHaptics },
+	{ "prepareHaptics", w_prepareHaptics },
+	{ "playHaptic", w_playHaptic },
+	{ "stopHaptics", w_stopHaptics },
+	{ "newHaptic", w_newHaptic },
 	{ "hasBackgroundMusic", w_hasBackgroundMusic },
 	{ "getPreferredLocales", w_getPreferredLocales },
 	{ 0, 0 }
+};
+
+static const lua_CFunction types[] =
+{
+	luaopen_haptic,
+	0
 };
 
 extern "C" int luaopen_love_system(lua_State *L)
@@ -153,7 +229,7 @@ extern "C" int luaopen_love_system(lua_State *L)
 	w.name = "system";
 	w.type = &Module::type;
 	w.functions = functions;
-	w.types = nullptr;
+	w.types = types;
 
 	return luax_register_module(L, w);
 }

@@ -84,6 +84,7 @@ Released: N/A
 * Added love.joysticksensorupdated callback.
 * Added variant for enet peer:send and host:broadcast which accepts a pointer (light userdata) and a size.
 * Added love.system.getMemorySize.
+* Added love.system.playHaptic, prepareHaptics, stopHaptics, hasHaptics, and newHaptic with Haptic objects, for haptics on iOS. Only in the fork https://github.com/hmatt1/love, see docs/haptics.md.
 
 * Changed the default font from Vera size 12 to Noto Sans size 13.
 * Changed TrueType and OpenType font handling to have improved kerning and character combining support.
@@ -104,6 +105,7 @@ Released: N/A
 * Changed love.math.perlinNoise and simplexNoise to use higher precision numbers for its internal calculations.
 * Changed t.accelerometerjoystick startup flag in love.conf to unset by default.
 * Changed love.data.hash to take in a container type.
+* Changed love.system.vibrate on iOS to last as long as asked, up to 60 seconds, on devices with Core Haptics. Only in the same fork.
 
 * Renamed 'display' field to 'displayindex' in love.window.setMode/updateMode/getMode and love.conf.
 * Renamed love.graphics Text objects to TextBatch.

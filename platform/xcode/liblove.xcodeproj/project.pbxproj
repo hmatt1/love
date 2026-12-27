@@ -1352,6 +1352,13 @@
 		FAFEB29C28F210550025D7D0 /* unixstream.c in Sources */ = {isa = PBXBuildFile; fileRef = FAFEB29728F210550025D7D0 /* unixstream.c */; };
 		FAFEB29D28F210550025D7D0 /* unixstream.c in Sources */ = {isa = PBXBuildFile; fileRef = FAFEB29728F210550025D7D0 /* unixstream.c */; };
 		FAFEB29E28F210550025D7D0 /* unixstream.h in Headers */ = {isa = PBXBuildFile; fileRef = FAFEB29828F210550025D7D0 /* unixstream.h */; };
+		4A971C082F0E5D3B00C1A7E5 /* Haptic.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4A971C012F0E5D3B00C1A7E5 /* Haptic.cpp */; };
+		4A971C092F0E5D3B00C1A7E5 /* Haptic.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4A971C012F0E5D3B00C1A7E5 /* Haptic.cpp */; };
+		4A971C0A2F0E5D3B00C1A7E5 /* Haptic.h in Headers */ = {isa = PBXBuildFile; fileRef = 4A971C022F0E5D3B00C1A7E5 /* Haptic.h */; };
+		4A971C0B2F0E5D3B00C1A7E5 /* wrap_Haptic.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4A971C032F0E5D3B00C1A7E5 /* wrap_Haptic.cpp */; };
+		4A971C0C2F0E5D3B00C1A7E5 /* wrap_Haptic.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4A971C032F0E5D3B00C1A7E5 /* wrap_Haptic.cpp */; };
+		4A971C0D2F0E5D3B00C1A7E5 /* wrap_Haptic.h in Headers */ = {isa = PBXBuildFile; fileRef = 4A971C042F0E5D3B00C1A7E5 /* wrap_Haptic.h */; };
+		4A971C0E2F0E5D3B00C1A7E5 /* Haptic.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4A971C052F0E5D3B00C1A7E5 /* Haptic.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -2330,6 +2337,12 @@
 		FAFEB29628F210550025D7D0 /* unixdgram.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = unixdgram.h; sourceTree = "<group>"; };
 		FAFEB29728F210550025D7D0 /* unixstream.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = unixstream.c; sourceTree = "<group>"; };
 		FAFEB29828F210550025D7D0 /* unixstream.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = unixstream.h; sourceTree = "<group>"; };
+		4A971C012F0E5D3B00C1A7E5 /* Haptic.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Haptic.cpp; sourceTree = "<group>"; };
+		4A971C022F0E5D3B00C1A7E5 /* Haptic.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Haptic.h; sourceTree = "<group>"; };
+		4A971C032F0E5D3B00C1A7E5 /* wrap_Haptic.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wrap_Haptic.cpp; sourceTree = "<group>"; };
+		4A971C042F0E5D3B00C1A7E5 /* wrap_Haptic.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wrap_Haptic.h; sourceTree = "<group>"; };
+		4A971C052F0E5D3B00C1A7E5 /* Haptic.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = Haptic.mm; sourceTree = "<group>"; };
+		4A971C062F0E5D3B00C1A7E5 /* Haptic.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Haptic.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3355,13 +3368,27 @@
 		FA0B7C9A1A95902C000E1D17 /* system */ = {
 			isa = PBXGroup;
 			children = (
+				4A971C012F0E5D3B00C1A7E5 /* Haptic.cpp */,
+				4A971C022F0E5D3B00C1A7E5 /* Haptic.h */,
+				4A971C072F0E5D3B00C1A7E5 /* ios */,
 				FA0B7C9B1A95902C000E1D17 /* sdl */,
 				FA0B7C9E1A95902C000E1D17 /* System.cpp */,
 				FA0B7C9F1A95902C000E1D17 /* System.h */,
+				4A971C032F0E5D3B00C1A7E5 /* wrap_Haptic.cpp */,
+				4A971C042F0E5D3B00C1A7E5 /* wrap_Haptic.h */,
 				FA0B7CA01A95902C000E1D17 /* wrap_System.cpp */,
 				FA0B7CA11A95902C000E1D17 /* wrap_System.h */,
 			);
 			path = system;
+			sourceTree = "<group>";
+		};
+		4A971C072F0E5D3B00C1A7E5 /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				4A971C062F0E5D3B00C1A7E5 /* Haptic.h */,
+				4A971C052F0E5D3B00C1A7E5 /* Haptic.mm */,
+			);
+			path = ios;
 			sourceTree = "<group>";
 		};
 		FA0B7C9B1A95902C000E1D17 /* sdl */ = {
@@ -4400,6 +4427,8 @@
 				FA0B7DD51A95902C000E1D17 /* BezierCurve.h in Headers */,
 				FA0B79271A958E3B000E1D17 /* int.h in Headers */,
 				FA0B7E531A95902C000E1D17 /* wrap_FrictionJoint.h in Headers */,
+				4A971C0A2F0E5D3B00C1A7E5 /* Haptic.h in Headers */,
+				4A971C0D2F0E5D3B00C1A7E5 /* wrap_Haptic.h in Headers */,
 				FA0B7EB71A95902C000E1D17 /* wrap_System.h in Headers */,
 				FA18CF1923DCF67900263725 /* spirv_cross_error_handling.hpp in Headers */,
 				FABDAA032552448300B5C523 /* b2_contact_manager.h in Headers */,
@@ -4881,6 +4910,9 @@
 				FA0B7D801A95902C000E1D17 /* Volatile.cpp in Sources */,
 				FA1BA0B21E16FD0800AA2803 /* Shader.cpp in Sources */,
 				FA0B7EBC1A95902C000E1D17 /* LuaThread.cpp in Sources */,
+				4A971C082F0E5D3B00C1A7E5 /* Haptic.cpp in Sources */,
+				4A971C0B2F0E5D3B00C1A7E5 /* wrap_Haptic.cpp in Sources */,
+				4A971C0E2F0E5D3B00C1A7E5 /* Haptic.mm in Sources */,
 				FA0B7EF21A959D2C000E1D17 /* ios.mm in Sources */,
 				FAE64A802071362A00BC7981 /* physfs_archiver_7z.c in Sources */,
 				FABDA9942552448300B5C523 /* b2_polygon_circle_contact.cpp in Sources */,
@@ -5311,6 +5343,8 @@
 				FA0B7E451A95902C000E1D17 /* wrap_Contact.cpp in Sources */,
 				217DFBE71D9F6D490055D849 /* inet.c in Sources */,
 				FA0B7D151A95902C000E1D17 /* Font.cpp in Sources */,
+				4A971C092F0E5D3B00C1A7E5 /* Haptic.cpp in Sources */,
+				4A971C0C2F0E5D3B00C1A7E5 /* wrap_Haptic.cpp in Sources */,
 				FA0B7EB51A95902C000E1D17 /* wrap_System.cpp in Sources */,
 				FAC8E55123B01C0D007B07C8 /* macos.mm in Sources */,
 				FA0B7DAB1A95902C000E1D17 /* STBHandler.cpp in Sources */,

@@ -20,6 +20,9 @@ freely, subject to the following restrictions:
 2. Altered source versions must be plainly marked as such, and must not be
    misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.
+
+ALTERED VERSION: this file was changed in the fork
+https://github.com/hmatt1/love (haptics for iOS).
 --]]
 
 local love = require("love")
@@ -254,6 +257,7 @@ function love.errorhandler(msg)
 		end
 	end
 	if love.audio then love.audio.stop() end
+	if love.system then love.system.stopHaptics() end
 
 	love.graphics.reset()
 	love.graphics.setFont(love.graphics.newFont(15))
