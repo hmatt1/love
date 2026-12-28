@@ -1429,13 +1429,13 @@ bool Shader::validateInternal(StrongRef<ShaderStage> stages[], std::string &err,
 				return false;
 			}
 
-			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & (~EShLangFragmentMask)) != 0) && !capabilities.features[Graphics::FEATURE_PIXEL_WRITE])
+			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & EShLangFragmentMask) != 0) && !capabilities.features[Graphics::FEATURE_PIXEL_WRITE])
 			{
 				err = "Shader validation error:\nPlatform does not have writable Storage Texture uniform variables (image2D, etc) capabilities in pixel shaders.";
 				return false;
 			}
 
-			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & (~EShLangVertexMask)) != 0) && !capabilities.features[Graphics::FEATURE_VERTEX_WRITE])
+			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & EShLangVertexMask) != 0) && !capabilities.features[Graphics::FEATURE_VERTEX_WRITE])
 			{
 				err = "Shader validation error:\nPlatform does not have writable Storage Texture uniform variables (image2D, etc) capabilities in vertex shaders.";
 				return false;
@@ -1559,13 +1559,13 @@ bool Shader::validateInternal(StrongRef<ShaderStage> stages[], std::string &err,
 				return false;
 			}
 			
-			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & (~EShLangFragmentMask)) != 0) && !capabilities.features[Graphics::FEATURE_PIXEL_WRITE])
+			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & EShLangFragmentMask) != 0) && !capabilities.features[Graphics::FEATURE_PIXEL_WRITE])
 			{
 				err = "Shader validation error:\nPlatform does not have writable Storage Buffer blocks capabilities in pixel shaders.";
 				return false;
 			}
 
-			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & (~EShLangVertexMask)) != 0) && !capabilities.features[Graphics::FEATURE_VERTEX_WRITE])
+			if ((!qualifiers.isReadOnly() || qualifiers.isWriteOnly()) && ((info.stages & EShLangVertexMask) != 0) && !capabilities.features[Graphics::FEATURE_VERTEX_WRITE])
 			{
 				err = "Shader validation error:\nPlatform does not have writable Storage Buffer blocks capabilities in vertex shaders.";
 				return false;
