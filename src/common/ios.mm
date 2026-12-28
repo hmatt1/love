@@ -377,12 +377,11 @@ bool setAudioMixWithOthers(bool mixEnabled)
 	@autoreleasepool
 	{
 		AVAudioSession *session = [AVAudioSession sharedInstance];
-		NSString *category = AVAudioSessionCategoryPlayback;
+		// In this fork a game is quiet when the ring switch is on silent, as games are. Ambient mixes with
+		// other apps by itself, SoloAmbient silences them.
+		NSString *category = mixEnabled ? AVAudioSessionCategoryAmbient : AVAudioSessionCategorySoloAmbient;
 		NSUInteger options = 0;
 		NSError *err = nil;
-
-		if (mixEnabled)
-			options = AVAudioSessionCategoryOptionMixWithOthers;
 
 		bool success = [session setCategory:category
 							mode:AVAudioSessionModeDefault
@@ -393,6 +392,11 @@ bool setAudioMixWithOthers(bool mixEnabled)
 
 		return success;
 	}
+}
+
+bool prefersReducedMotion()
+{
+	return UIAccessibilityIsReduceMotionEnabled();
 }
 
 bool hasBackgroundMusic()

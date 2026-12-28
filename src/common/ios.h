@@ -48,9 +48,14 @@ std::string getLoveInResources(bool &fused);
 void vibrate();
 
 /**
- * Enable mix mode (e.g. with background music apps) and playback with a muted device.
+ * Enable mix mode (e.g. with background music apps). In this fork a muted device stays quiet.
  **/
 bool setAudioMixWithOthers(bool mixEnabled);
+
+/**
+ * Is Reduce Motion on in the settings of the device?
+ **/
+bool prefersReducedMotion();
 
 /**
  * Returns whether another application is playing audio.

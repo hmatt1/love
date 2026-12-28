@@ -24,6 +24,9 @@
 // LOVE
 #include "wrap_System.h"
 #include "wrap_Haptic.h"
+#ifdef LOVE_IOS
+#include "common/ios.h"
+#endif
 #include "filesystem/wrap_Filesystem.h"
 #include "sdl/System.h"
 
@@ -104,6 +107,17 @@ int w_vibrate(lua_State *L)
 	double seconds = luaL_optnumber(L, 1, 0.5);
 	instance()->vibrate(seconds);
 	return 0;
+}
+
+// Is Reduce Motion on in the settings of the device? An addition of this fork; false wherever that isn't known
+int w_prefersReducedMotion(lua_State *L)
+{
+#ifdef LOVE_IOS
+	luax_pushboolean(L, love::ios::prefersReducedMotion());
+#else
+	luax_pushboolean(L, false);
+#endif
+	return 1;
 }
 
 int w_hasHaptics(lua_State *L)
@@ -199,6 +213,7 @@ static const luaL_Reg functions[] =
 	{ "openURL", w_openURL },
 	{ "vibrate", w_vibrate },
 	{ "hasHaptics", w_hasHaptics },
+	{ "prefersReducedMotion", w_prefersReducedMotion },
 	{ "prepareHaptics", w_prepareHaptics },
 	{ "playHaptic", w_playHaptic },
 	{ "stopHaptics", w_stopHaptics },
