@@ -116,6 +116,9 @@ public:
 	id<MTLCommandBuffer> getCommandBuffer() const { return commandBuffer; }
 	void submitCommandBuffer(SubmitType type);
 
+	double getGPUTime() const override;
+	int getThermalState() const override;
+
 	void submitAllEncoders(SubmitType type);
 
 	id<MTLRenderCommandEncoder> useRenderEncoder();

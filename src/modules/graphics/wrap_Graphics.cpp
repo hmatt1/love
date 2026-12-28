@@ -3260,6 +3260,20 @@ int w_getStats(lua_State *L)
 	lua_pushnumber(L, (lua_Number) stats.bufferMemory);
 	lua_setfield(L, -2, "buffermemory");
 
+	double gputime = instance()->getGPUTime();
+	if (gputime >= 0.0)
+	{
+		lua_pushnumber(L, gputime);
+		lua_setfield(L, -2, "gputime");
+	}
+
+	int thermalstate = instance()->getThermalState();
+	if (thermalstate >= 0)
+	{
+		lua_pushinteger(L, thermalstate);
+		lua_setfield(L, -2, "thermalstate");
+	}
+
 	return 1;
 }
 

@@ -19,6 +19,8 @@
  **/
 
 #include "Graphics.h"
+
+#include <atomic>
 #include "StreamBuffer.h"
 #include "Buffer.h"
 #include "Texture.h"
@@ -623,12 +625,31 @@ void Graphics::processCompletedCommandBuffers()
 	}
 }
 
+// Command buffers finish on a thread of Metal's
+static std::atomic<uint64_t> gpuNanoseconds(0);
+
+double Graphics::getGPUTime() const
+{
+	return (double) gpuNanoseconds.load() / 1e9;
+}
+
+int Graphics::getThermalState() const
+{
+	return (int) [NSProcessInfo processInfo].thermalState;
+}
+
 void Graphics::submitCommandBuffer(SubmitType type)
 {
 	submitAllEncoders(type);
 
 	if (commandBuffer != nil)
 	{
+		[commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> done)
+		{
+			double seconds = done.GPUEndTime - done.GPUStartTime;
+			if (seconds > 0.0)
+				gpuNanoseconds += (uint64_t) (seconds * 1e9);
+		}];
 		[commandBuffer commit];
 		commandBuffer = nil;
 	}

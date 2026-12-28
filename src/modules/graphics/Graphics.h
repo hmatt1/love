@@ -235,6 +235,10 @@ public:
 		int64 bufferMemory;
 	};
 
+	// Seconds the graphics card has worked so far, and ProcessInfo.thermalState (0 to 3). Negative if a backend can't tell.
+	virtual double getGPUTime() const { return -1.0; }
+	virtual int getThermalState() const { return -1; }
+
 	struct DrawCommand
 	{
 		PrimitiveType primitiveType = PRIMITIVE_TRIANGLES;
